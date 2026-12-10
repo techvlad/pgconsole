@@ -274,7 +274,7 @@ export function EditorArea({ editorTabs, connectionId, selectedSchema, rightPane
     await handleExecute(sql)
   }, [activeTab, handleExecute])
 
-  const handleExplain = useCallback(async () => {
+  const handleExplain = useCallback(async (visualize = false) => {
     const sql = editorRef.current?.getSqlToExecute()
     if (!sql?.trim()) return
 
@@ -285,7 +285,7 @@ export function EditorArea({ editorTabs, connectionId, selectedSchema, rightPane
       statements.map(async ({ text: stmt }) => {
         const parsed = await parseSql(stmt)
         if (parsed.statements.length > 0 && explainableKinds.has(parsed.statements[0].kind)) {
-          return `EXPLAIN ${stmt}`
+          return visualize ? `EXPLAIN (FORMAT JSON) ${stmt}` : `EXPLAIN ${stmt}`
         }
         return null
       })
@@ -539,10 +539,20 @@ export function EditorArea({ editorTabs, connectionId, selectedSchema, rightPane
               <Button
                 variant="outline"
                 size="sm"
-                onClick={handleExplain}
+                onClick={() => handleExplain()}
                 disabled={activeTab.isExecuting}
               >
                 Explain
+              </Button>
+            )}
+            {hasExplain && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => handleExplain(true)}
+                disabled={activeTab.isExecuting}
+              >
+                Visualize
               </Button>
             )}
             <div className="flex">

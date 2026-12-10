@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* pev's plan viewer has its own scoped CSS; its class names (outline, legend, ...) must not become utilities */
+@source not "./components/sql-editor/plan-viewer";
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));

@@ -17,6 +17,7 @@ import { useRowSelection } from '@/hooks/useRowSelection'
 import { useExecuteSQL } from '@/hooks/useQuery'
 import { useConnectionPermissions } from '@/hooks/usePermissions'
 import { StagedChangesModal } from './StagedChangesModal'
+import { PlanViewer, parseJsonPlan } from './plan-viewer/PlanViewer'
 import { generateDeleteSQL, generateUpdateSQL, generateInsertSQL, type StagedChange } from '@/lib/staged-changes'
 
 function isJsonType(type: string): boolean {
@@ -839,6 +840,13 @@ export function QueryResults({
     return trimmed.startsWith('EXPLAIN')
   }, [activeResult?.sql])
 
+  // EXPLAIN (FORMAT JSON) output is shown as a visual plan instead of the grid
+  const visualPlan = useMemo(() => {
+    const rows = activeResult?.result.rows
+    if (!isExplainResult || rows?.length !== 1) return null
+    return parseJsonPlan(Object.values(rows[0])[0])
+  }, [isExplainResult, activeResult?.result.rows])
+
   // Initialize displayRows for new result tabs (preserves existing tabs' state)
   useEffect(() => {
     if (!activeResult) return
@@ -1537,7 +1545,10 @@ export function QueryResults({
         </div>
       </div>
       <div className="flex-1 min-h-0 relative">
-        {activeResult && (
+        {activeResult && visualPlan && (
+          <PlanViewer key={activeResult.id} plan={visualPlan} query={activeResult.sql ?? ''} />
+        )}
+        {activeResult && !visualPlan && (
           <ResultContent
             result={activeResult.result}
             filter={debouncedFilter}
